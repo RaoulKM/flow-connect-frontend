@@ -36,9 +36,9 @@ export function MotionPreference({ children }) {
 }
 
 /** Apparition au défilement : le contenu sort du flou, comme mis au point par la lumière. */
-export function Reveal({ children, delay = 0, className = '' }) {
+export function Reveal({ children, delay = 0, className = '', amount = 0.2 }) {
   if (!useMotionOn()) return <div className={className}>{children}</div>;
-  return <motion.div className={className} initial={{ opacity: 0, y: 46, filter: 'blur(14px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.9, delay, ease: [0.2, 0.7, 0.2, 1] }}>{children}</motion.div>;
+  return <motion.div className={className} initial={{ opacity: 0, y: 46, filter: 'blur(14px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }} viewport={{ once: true, amount }} transition={{ duration: 0.9, delay, ease: [0.2, 0.7, 0.2, 1] }}>{children}</motion.div>;
 }
 
 /** Titre révélé mot à mot derrière un masque ; lu d'un bloc par les lecteurs d'écran. */

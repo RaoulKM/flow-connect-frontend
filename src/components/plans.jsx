@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Check, Minus } from 'lucide-react';
+import { Check, MapPin, Minus, Users } from 'lucide-react';
 import { parseJson } from '../lib/data.js';
 import { day, number, price } from '../lib/format.js';
 import { t } from '../lib/i18n.js';
-import { Card, Grid, Pill, Row } from './ui.jsx';
+import { Card, Pill, Row } from './ui.jsx';
 
 const Has = ({ ok }) => (ok ? <Check role="img" aria-label={t('Inclus', 'Included')} /> : <Minus role="img" aria-label={t('Non inclus', 'Not included')} />);
 
@@ -20,7 +20,7 @@ export function Plans({ plans, current, children }) {
   return (
     <>
     {paid.length > 0 && <div className="periodbar"><button type="button" role="switch" aria-checked={year} aria-label={t('Paiement annuel', 'Yearly payment')} className="period" onClick={() => setPeriod(year ? 'month' : 'year')}><span>{t('Mensuel', 'Monthly')}</span><span>{t('Annuel', 'Yearly')}</span></button>{best > 0 && <span className="muted">{t(`Jusqu’à ${best} % d’économie à l’année`, `Save up to ${best}% yearly`)}</span>}</div>}
-    <Grid cols="three">
+    <div className="plans">
       {[...plans].sort((a, b) => a.price_minor - b.price_minor).map((p) => {
         const f = parseJson(p.features, {}) ?? {};
         const promo = p.promos?.[period];
@@ -31,11 +31,17 @@ export function Plans({ plans, current, children }) {
         const badge = p.id === current ? <Pill solid>{t('Offre actuelle', 'Current plan')}</Pill> : !p.active && <Pill>{t('Masquée', 'Hidden')}</Pill>;
         return (
           <Card key={p.id} title={p.name} className={'plan' + (p.id === current ? ' selection' : '')} action={badge}>
-            {final < regular && <div className="was"><s><span className="sr-only">{t('Prix normal : ', 'Regular price: ')}</span>{show(regular)}</s><Pill solid>-{less(regular, final)}&nbsp;%</Pill></div>}
-            <div className="price">{show(final)}{regular > 0 && <small> {promo ? (year ? t('pour un an', 'for one year') : t('pour un mois', 'for one month')) : year ? t('/ an', '/ year') : t('/ mois', '/ month')}</small>}</div>
-            {year && final > 0 && <p className="promo-note">{t(`Soit ${show(Math.round(final / 12))} par mois`, `That is ${show(Math.round(final / 12))} per month`)}</p>}
-            {promo && <p className="promo-note">{t('Code ', 'Code ')}<b>{promo.code}</b> (-{promo.percent}&nbsp;%){promo.ends_at && t(`, jusqu’au ${day(promo.ends_at, { day: 'numeric', month: 'long' })}`, `, until ${day(promo.ends_at, { day: 'numeric', month: 'long' })}`)}</p>}
-            <p className="muted">{t(`Jusqu’à ${number(p.max_members)} membres et ${number(p.max_sites)} sites`, `Up to ${number(p.max_members)} members and ${number(p.max_sites)} locations`)}</p>
+            {/* La ligne du prix barré existe toujours, vide au besoin : les prix des offres restent alignés. */}
+            <div className="plan-price">
+              {final < regular ? <div className="was"><s><span className="sr-only">{t('Prix normal : ', 'Regular price: ')}</span>{show(regular)}</s><Pill solid>-{less(regular, final)}&nbsp;%</Pill></div> : <div className="was" aria-hidden="true" />}
+              <div className="price">{show(final)}{regular > 0 && <small> {promo ? (year ? t('pour un an', 'for one year') : t('pour un mois', 'for one month')) : year ? t('/ an', '/ year') : t('/ mois', '/ month')}</small>}</div>
+              {year && final > 0 && <p className="promo-note">{t(`Soit ${show(Math.round(final / 12))} par mois`, `That is ${show(Math.round(final / 12))} per month`)}</p>}
+            </div>
+            {promo && <p className="plan-code">{t('Code ', 'Code ')}<b>{promo.code}</b> (-{promo.percent}&nbsp;%){promo.ends_at && t(`, jusqu’au ${day(promo.ends_at, { day: 'numeric', month: 'long' })}`, `, until ${day(promo.ends_at, { day: 'numeric', month: 'long' })}`)}</p>}
+            <ul className="plan-limits">
+              <li><Users aria-hidden="true" />{t(`Jusqu’à ${number(p.max_members)} membres`, `Up to ${number(p.max_members)} members`)}</li>
+              <li><MapPin aria-hidden="true" />{p.max_sites > 1 ? t(`Jusqu’à ${number(p.max_sites)} sites`, `Up to ${number(p.max_sites)} locations`) : t('1 site', '1 location')}</li>
+            </ul>
             <Row label={t('QR statique', 'Static QR')}><Has ok /></Row>
             <Row label={t('QR dynamique', 'Dynamic QR')}><Has ok={!!p.dynamic} /></Row>
             <Row label={t('Export des rapports', 'Report exports')}><Has ok={f.exports !== false} /></Row>
@@ -44,7 +50,7 @@ export function Plans({ plans, current, children }) {
           </Card>
         );
       })}
-    </Grid>
+    </div>
     </>
   );
 }

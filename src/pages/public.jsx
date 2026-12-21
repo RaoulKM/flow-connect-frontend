@@ -8,7 +8,7 @@ import { localTimezone } from '../lib/format.js';
 import { getLang, t } from '../lib/i18n.js';
 import { MENUS, pathOf } from '../lib/menus.js';
 import { signIn, useSession } from '../lib/session.js';
-import { Async, Card, Form, Head, Mark, Notice, toast } from '../components/ui.jsx';
+import { Async, Card, Form, Mark, Notice, toast } from '../components/ui.jsx';
 import { FlowField, gsap, Headline, MotionPreference, Reveal, useGSAP, useMotionOn } from '../components/public-motion.jsx';
 import { RotatingQr, ScanDemo } from '../components/scan-demo.jsx';
 import { DashboardScene, PhoneScene } from '../components/product-scene.jsx';
@@ -146,17 +146,20 @@ function Signup() {
 function Contact() {
   const navigate = useNavigate();
   return (
-    <div className="narrow">
-      <Head space="Flow Connect" title="Contact" text={t('Une question sur l’offre ou l’installation ? Écrivez-nous.', 'A question about plans or setup? Write to us.')} />
-      <Card title={t('Votre demande', 'Your request')}>
+    <>
+      <div className="page-hero"><Headline lines={[t('Parlons de votre équipe.', 'Let’s talk about your team.')]} />
+        <Reveal delay={0.5}><p className="lead">{t('Une question sur l’offre ou l’installation ? Écrivez-nous.', 'A question about plans or setup? Write to us.')}</p></Reveal></div>
+      <div className="public-body narrow">
+      <Reveal delay={0.3} amount={0} className="glow contact-card"><Card title={t('Votre demande', 'Your request')}>
         <Form submit={t('Envoyer le message', 'Send message')} onSubmit={async (v) => { await publicApi.post('/contact', v); toast(t('Message envoyé', 'Message sent')); navigate('/'); }} fields={[
           { name: 'name', label: t('Nom', 'Name'), required: true, maxLength: 100, autoComplete: 'name' },
           { name: 'email', label: 'Email', type: 'email', required: true, autoComplete: 'email' },
           { name: 'message', label: 'Message', type: 'textarea', required: true, maxLength: 2000 },
         ]} />
-      </Card>
-      <Notice>{t('Déjà client ? Utilisez la page Support de votre espace pour suivre la réponse.', 'Already a customer? Use the Support page in your workspace to follow the reply.')}</Notice>
-    </div>
+      </Card></Reveal>
+      <Reveal delay={0.45} amount={0}><Notice>{t('Déjà client ? Utilisez la page Support de votre espace pour suivre la réponse.', 'Already a customer? Use the Support page in your workspace to follow the reply.')}</Notice></Reveal>
+      </div>
+    </>
   );
 }
 

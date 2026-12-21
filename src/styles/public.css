@@ -82,3 +82,5 @@
 }
 /* Téléphone en paysage : la figure fixe masquerait le texte. */
 @media(max-width:900px) and (max-height:520px){.scene-visual{position:static;height:auto;padding:30px 0}.ps-phone{--h:80dvh}.scene-step{min-height:0}}
+/* Contact : même entrée que les autres pages, le formulaire se révèle sous le titre. */
+.page-hero .lead{margin:18px auto 0;max-width:34em;color:#c4c4c8;font-size:clamp(16px,1.6vw,19px);line-height:1.55}.contact-card{border-radius:12px;margin-bottom:16px}

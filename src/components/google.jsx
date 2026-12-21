@@ -21,7 +21,7 @@ export function GoogleButton({ signup = false, onCredential }) {
     load().then(() => {
       if (!live) return;
       window.google.accounts.id.initialize({
-        client_id: CLIENT, context: signup ? 'signup' : 'signin', use_fedcm_for_button: true,
+        client_id: CLIENT, context: signup ? 'signup' : 'signin',
         callback: async ({ credential }) => { setError(''); try { await handler.current(credential); } catch (e) { setError(e.message); } },
       });
       window.google.accounts.id.renderButton(box.current, {

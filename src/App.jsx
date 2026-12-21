@@ -100,7 +100,8 @@ export default function App() {
       <a className="skip" href="#content">{t('Aller au contenu', 'Skip to content')}</a>
       <header>
         <button type="button" className="burger" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu" aria-label={t('Menu', 'Menu')}><i /><i /></button>
-        <Link to={pathOf(space, MENUS[space][0][0])} className="logo" aria-label={t('Flow Connect, accueil', 'Flow Connect, home')}><Mark />Flow Connect</Link>
+        {/* Déconnecté, l'accueil de l'espace n'est que la page de connexion : le logo ramène au site. */}
+        <Link to={space in pages && !session ? '/' : pathOf(space, MENUS[space][0][0])} className="logo" aria-label={t('Flow Connect, accueil', 'Flow Connect, home')}><Mark />Flow Connect</Link>
         {!bare && space in pages && <p className="where"><span>{session.organization ?? session.account.name}</span> / <b>{entry && t(entry[1], entry[2])}</b></p>}
         {space === 'public' && <nav className="tabs" aria-label={t('Pages du site', 'Site pages')}>
           {MENUS.public.slice(0, 4).map(([k, f, e]) => <NavLink key={k} to={pathOf('public', k)} end className={({ isActive }) => 'tab' + (isActive ? ' active' : '')}>{t(f, e)}</NavLink>)}
