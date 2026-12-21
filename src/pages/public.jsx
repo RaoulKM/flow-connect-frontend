@@ -9,6 +9,8 @@ import { getLang, t } from '../lib/i18n.js';
 import { MENUS, pathOf } from '../lib/menus.js';
 import { signIn, useSession } from '../lib/session.js';
 import { Async, Card, Form, Mark, Notice, toast } from '../components/ui.jsx';
+import { Doc } from '../components/doc.jsx';
+import { LEGAL, LEGAL_TABS } from './legal-content.js';
 import { FlowField, gsap, Headline, MotionPreference, Reveal, useGSAP, useMotionOn } from '../components/public-motion.jsx';
 import { RotatingQr, ScanDemo } from '../components/scan-demo.jsx';
 import { DashboardScene, PhoneScene } from '../components/product-scene.jsx';
@@ -138,6 +140,7 @@ function Signup() {
         ]} />
         <GoogleButton signup onCredential={setGoogle} />
       </>}
+      <p className="muted signup-terms">{t('En créant un compte, vous acceptez les ', 'By creating an account, you accept the ')}<Link to="/terms">{t('conditions', 'terms')}</Link>{t(' et la ', ' and the ')}<Link to="/privacy">{t('politique de confidentialité', 'privacy policy')}</Link>.</p>
       <p className="muted">{t('Déjà inscrit ? ', 'Already registered? ')}<Link to="/login">{t('Se connecter', 'Sign in')}</Link></p>
     </Entry>
   );
@@ -164,21 +167,25 @@ function Contact() {
 }
 
 const CompanyLogin = () => <Login space="company" />;
-const PAGES = { home: Home, features: Features, pricing: Pricing, signup: Signup, contact: Contact, login: CompanyLogin };
+const legalPage = (key) => function LegalPage() { return <Doc doc={LEGAL[key]} tabs={LEGAL_TABS} toned />; };
+const PAGES = { home: Home, features: Features, pricing: Pricing, signup: Signup, contact: Contact, login: CompanyLogin, legal: legalPage('legal'), privacy: legalPage('privacy'), terms: legalPage('terms'), cookies: legalPage('cookies') };
 
 export default function Public() {
   const { page = 'home' } = useParams();
   const Page = PAGES[page];
   if (!Page) return <Navigate to="/" replace />;
   if (['login', 'signup'].includes(page)) return <Page />;
-  const wide = ['home', 'features', 'pricing'].includes(page);
+  const wide = ['home', 'features', 'pricing', 'legal', 'privacy', 'terms', 'cookies'].includes(page);
   return (
     <MotionPreference>
       <>
         <div className={wide ? 'public' : 'public public-body'} key={page}><Page /></div>
         <footer className="site-footer">
           <div><b className="logo"><Mark />Flow Connect</b><p>{t('Le pointage digital des équipes par QR Code.', 'Digital workforce attendance by QR code.')}</p></div>
-          {[MENUS.public.slice(0, 4), MENUS.public.slice(4)].map((list, i) => <nav key={i} aria-label={i ? t('Compte', 'Account') : t('Pied de page', 'Footer')}>{list.map(([k, f, e]) => <Link key={k} to={pathOf('public', k)}>{t(f, e)}</Link>)}</nav>)}
+          {[[t('Produit', 'Product'), MENUS.public.slice(0, 4).map(([k, f, e]) => [pathOf('public', k), [f, e]])], [t('Compte', 'Account'), MENUS.public.slice(4).map(([k, f, e]) => [pathOf('public', k), [f, e]])], [t('Légal', 'Legal'), LEGAL_TABS]].map(([title, links]) => (
+            <nav key={title} aria-label={title}><h2>{title}</h2>{links.map(([to, label]) => <Link key={to} to={to}>{t(...label)}</Link>)}</nav>
+          ))}
+          <p className="site-footer-copy">© 2026 Flow Connect. {t('Tous droits réservés.', 'All rights reserved.')}</p>
         </footer>
       </>
     </MotionPreference>

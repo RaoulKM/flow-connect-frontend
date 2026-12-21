@@ -1,4 +1,4 @@
-import { Bell, Building2, CalendarDays, ChartColumn, ChartNoAxesCombined, ChartSpline, CircleDollarSign, CircleQuestionMark, Clock, CreditCard, FileText, Globe, History, House, Layers, LayoutDashboard, LogIn, Mail, MapPin, Monitor, PanelsTopLeft, Pencil, QrCode, ScanLine, Settings, ShieldCheck, Smartphone, TriangleAlert, UserPlus, UserRound, Users, Wallet, TicketPercent } from 'lucide-react';
+import { Bell, BookOpen, Building2, CalendarDays, ChartColumn, ChartNoAxesCombined, ChartSpline, CircleDollarSign, CircleQuestionMark, Clock, CreditCard, FileText, Globe, History, House, Layers, LayoutDashboard, LogIn, Mail, MapPin, Monitor, PanelsTopLeft, Pencil, QrCode, ScanLine, Settings, ShieldCheck, Smartphone, TriangleAlert, UserPlus, UserRound, Users, Wallet, TicketPercent } from 'lucide-react';
 import { can } from './api.js';
 
 export const SPACES = [
@@ -42,6 +42,7 @@ export const MENUS = {
     ['roles', 'Rôles et accès', 'Roles & access', ShieldCheck, 'admin'],
     ['billing', 'Abonnement', 'Subscription', CreditCard, 'admin'],
     ['support', 'Support', 'Support', CircleQuestionMark],
+    ['guide', 'Guide', 'Guide', BookOpen],
     ['settings', 'Paramètres', 'Settings', Settings],
   ],
   terminal: [['display', 'Affichage QR', 'QR display', Monitor]],
@@ -62,7 +63,7 @@ export const MENUS = {
 /* Groupes de la barre latérale : [français, anglais, clés]. */
 export const GROUPS = {
   mobile: [['Pointage', 'Attendance', ['home', 'scan', 'correction']], ['Suivi', 'Follow-up', ['history', 'stats', 'alerts']], ['Compte', 'Account', ['support', 'profile']]],
-  company: [['Pilotage', 'Monitoring', ['overview', 'attendance', 'exceptions', 'reports']], ['Équipe', 'Team', ['staff', 'invitations', 'departments', 'schedule']], ['Lieux et accès', 'Places & access', ['sites', 'qr', 'roles']], ['Compte', 'Account', ['billing', 'support', 'settings']]],
+  company: [['Pilotage', 'Monitoring', ['overview', 'attendance', 'exceptions', 'reports']], ['Équipe', 'Team', ['staff', 'invitations', 'departments', 'schedule']], ['Lieux et accès', 'Places & access', ['sites', 'qr', 'roles']], ['Compte', 'Account', ['billing', 'support', 'guide', 'settings']]],
   admin: [['Plateforme', 'Platform', ['overview', 'companies', 'users', 'audit']], ['Commercial', 'Business', ['plans', 'promos', 'billing', 'support']], ['Produit', 'Product', ['intelligence', 'roadmap', 'settings']]],
 };
 export const menuFor = (space) => MENUS[space].filter(([, , , , p]) => space !== 'company' || !p || can('company', p));

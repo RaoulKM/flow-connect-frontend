@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Copy, Download, Eye, EyeOff, Search, X } from 'lucide-react';
+import { Check, Copy, Download, Eye, EyeOff, Info, Search, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { download } from '../lib/api.js';
 import { toCsv } from '../lib/data.js';
@@ -16,7 +16,7 @@ const STRONG = ['LATE', 'ABSENT', 'INCOMPLETE', 'PENDING', 'SUSPENDED', 'FAILED'
 export const Status = ({ value }) => <Pill solid={STRONG.includes(value)}>{label(value)}</Pill>;
 export const Avatar = ({ name }) => <span className="avatar" aria-hidden="true">{initials(name)}</span>;
 export const Row = ({ label: l, children }) => <div className="row line"><span>{l}</span><span className="row-value">{children}</span></div>;
-export const Notice = ({ children }) => <div className="notice">{children}</div>;
+export const Notice = ({ children }) => <div className="notice"><Info aria-hidden="true" /><p>{children}</p></div>;
 export const Grid = ({ cols = '', children }) => <div className={'grid ' + cols}>{children}</div>;
 
 export function Head({ space, title, text, children }) {
