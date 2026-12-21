@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { CalendarDays, ChartNoAxesCombined, Pencil, QrCode, ScanLine, ShieldCheck, Smartphone, TriangleAlert, Users } from 'lucide-react';
 import '../styles/public.css';
@@ -14,6 +14,7 @@ import { RotatingQr, ScanDemo } from '../components/scan-demo.jsx';
 import { DashboardScene, PhoneScene } from '../components/product-scene.jsx';
 import { Entry, Ring } from '../components/light.jsx';
 import { Plans } from '../components/plans.jsx';
+import { GoogleButton } from '../components/google.jsx';
 import { Login } from './auth.jsx';
 
 function Home() {
@@ -113,20 +114,30 @@ function Pricing() {
 function Signup() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const [google, setGoogle] = useState(null);
   async function submit(v) {
-    signIn('company', await publicApi.post('/auth/register', { ...v, locale: getLang(), timezone: localTimezone() }));
+    const data = await publicApi.post(google ? '/auth/google' : '/auth/register', { ...v, ...(google && { credential: google }), locale: getLang(), timezone: localTimezone() });
+    if (data.account.role === 'SUPER_ADMIN') { signIn('admin', data); return navigate('/admin/overview'); }
+    signIn('company', data);
     toast(t('Compte créé', 'Account created'));
     navigate(params.get('plan') ? '/company/billing?period=' + (params.get('period') ?? 'month') : '/company/overview');
   }
   return (
     <Entry headline={t('Votre registre, prêt aujourd’hui.', 'Your register, ready today.')} steps={[t('Créer le compte', 'Create the account'), t('Ajouter un site et son QR', 'Add a location and its QR'), t('Inviter les employés', 'Invite employees'), t('Suivre les présences', 'Follow attendance')]}
       title={t('Créer votre compte', 'Create your account')} text={t('14 jours d’essai gratuit, sans paiement : jusqu’à 25 employés et 2 sites.', '14-day free trial, no payment: up to 25 employees and 2 locations.')}>
+      {google ? (
+        <Form key="google" submit={t('Créer le compte', 'Create account')} onSubmit={submit} onCancel={() => setGoogle(null)} fields={[
+          { name: 'organization', label: t('Entreprise', 'Company'), required: true, maxLength: 150, autoComplete: 'organization', help: t('Votre nom et votre e-mail viennent de votre compte Google.', 'Your name and email come from your Google account.') },
+        ]} />
+      ) : <>
         <Form submit={t('Créer le compte', 'Create account')} onSubmit={submit} fields={[
           { name: 'organization', label: t('Entreprise', 'Company'), required: true, maxLength: 150, autoComplete: 'organization' },
           { name: 'name', label: t('Nom administrateur', 'Admin name'), required: true, maxLength: 120, autoComplete: 'name' },
           { name: 'email', label: t('Email professionnel', 'Work email'), type: 'email', required: true, autoComplete: 'email' },
           { name: 'password', label: t('Mot de passe', 'Password'), type: 'password', required: true, minLength: 12, maxLength: 128, autoComplete: 'new-password', help: t('12 caractères minimum.', 'At least 12 characters.') },
         ]} />
+        <GoogleButton signup onCredential={setGoogle} />
+      </>}
       <p className="muted">{t('Déjà inscrit ? ', 'Already registered? ')}<Link to="/login">{t('Se connecter', 'Sign in')}</Link></p>
     </Entry>
   );

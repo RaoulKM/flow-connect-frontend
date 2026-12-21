@@ -43,6 +43,8 @@ L'API est cherchée sur http://127.0.0.1:8000 ; pour une autre adresse, voir `.e
 
 `npm run build` produit `dist/`. Le serveur doit renvoyer `index.html` pour toute adresse inconnue et transmettre `/api` au backend. HTTPS est nécessaire pour la caméra.
 
+Connexion Google : mettre l'ID client OAuth dans `VITE_GOOGLE_CLIENT_ID` (le même que `GOOGLE_CLIENT_ID` du backend), puis reconstruire. Sans lui, le bouton n'apparaît pas. Le domaine du site doit figurer dans les origines JavaScript autorisées de cet ID.
+
 Tests : `npm test`.
 
 ---
