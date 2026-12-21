@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useParams } from 'react-router';
 import { LogOut, Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react';
 import { Toaster } from 'sonner';
@@ -8,6 +8,32 @@ import { GROUPS, menuFor, MENUS, pathOf, SPACES } from './lib/menus.js';
 import { signOut, useSession } from './lib/session.js';
 import { Mark, Skeleton } from './components/ui.jsx';
 import { Login } from './pages/auth.jsx';
+
+/** Liens du site ; une pastille glisse sous la page active. */
+function PublicTabs() {
+  const nav = useRef();
+  const { pathname } = useLocation();
+  const lang = getLang();
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = nav.current, a = el?.querySelector('.tab.active');
+      if (!el) return;
+      el.style.setProperty('--x', (a?.offsetLeft ?? 0) + 'px');
+      el.style.setProperty('--w', (a?.offsetWidth ?? 0) + 'px');
+      el.classList.toggle('has-active', !!a);
+    };
+    place();
+    document.fonts?.ready.then(place); // La largeur change quand la police arrive.
+    addEventListener('resize', place);
+    return () => removeEventListener('resize', place);
+  }, [pathname, lang]);
+  return (
+    <nav ref={nav} className="tabs" aria-label={t('Pages du site', 'Site pages')}>
+      {MENUS.public.slice(0, 4).map(([k, f, e]) => <NavLink key={k} to={pathOf('public', k)} end className={({ isActive }) => 'tab' + (isActive ? ' active' : '')}>{t(f, e)}</NavLink>)}
+      <i className="tab-pill" aria-hidden="true" />
+    </nav>
+  );
+}
 
 /** Même écran que celui d'index.html, qui porte son style. */
 const Loader = () => <div className="loader" role="status" aria-label={t('Chargement', 'Loading')}><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M20 12a8 8 0 1 1-3-6.2" /><circle cx="20.2" cy="8.1" r="1.9" /></svg><b>Flow Connect</b></div>;
@@ -94,18 +120,26 @@ export default function App() {
     return () => wide.removeEventListener('change', shut);
   }, []);
 
+  // Site public : l'en-tête reste transparent sur le haut de page, puis se couvre d'un fond flou.
+  const header = useRef();
+  useEffect(() => {
+    if (space !== 'public') return header.current.classList.remove('scrolled');
+    const mark = () => header.current.classList.toggle('scrolled', scrollY > 8);
+    mark();
+    addEventListener('scroll', mark, { passive: true });
+    return () => removeEventListener('scroll', mark);
+  }, [space]);
+
   const switchLang = () => { setLang(getLang() === 'fr' ? 'en' : 'fr'); redraw((n) => n + 1); };
   return (
     <div id="app" className={`space-${space}${bare ? ' bare' : space in pages ? ' work' : ''}`}>
       <a className="skip" href="#content">{t('Aller au contenu', 'Skip to content')}</a>
-      <header>
+      <header ref={header}>
         <button type="button" className="burger" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu" aria-label={t('Menu', 'Menu')}><i /><i /></button>
         {/* Déconnecté, l'accueil de l'espace n'est que la page de connexion : le logo ramène au site. */}
         <Link to={space in pages && !session ? '/' : pathOf(space, MENUS[space][0][0])} className="logo" aria-label={t('Flow Connect, accueil', 'Flow Connect, home')}><Mark />Flow Connect</Link>
         {!bare && space in pages && <p className="where"><span>{session.organization ?? session.account.name}</span> / <b>{entry && t(entry[1], entry[2])}</b></p>}
-        {space === 'public' && <nav className="tabs" aria-label={t('Pages du site', 'Site pages')}>
-          {MENUS.public.slice(0, 4).map(([k, f, e]) => <NavLink key={k} to={pathOf('public', k)} end className={({ isActive }) => 'tab' + (isActive ? ' active' : '')}>{t(f, e)}</NavLink>)}
-        </nav>}
+        {space === 'public' && <PublicTabs />}
         <div className="headright">
           {space === 'public' && <><Link className="btn wide-only" to="/login">{t('Connexion', 'Sign in')}</Link><Link className="btn primary wide-only" to="/signup">{t('Créer un compte', 'Create account')}</Link></>}
           <button type="button" onClick={switchLang} className={'lang ' + getLang()} aria-label={t('FR EN, switch to English', 'FR EN, passer en français')}><span>FR</span> <span>EN</span></button>
